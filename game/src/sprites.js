@@ -61,11 +61,13 @@ window.SPR={man:null,ready:{},queued:{},cbs:[],scene:null,comp:{},pinned:new Set
   const id=group.startsWith('fx_')?group.slice(3):'',a=this.man&&this.man.anims['fx_'+id],hd=a&&a.cell?a.cell[0]:320;return (hd*.25)/this.srcCell(group)},
  has(group){return!!this.ready[group]},
  anim(key){return this.man&&this.man.anims[key]},
- core(){return['rage','en_skeleton','en_ghoul','fx_axe_slash','fx_hit_sparks','fx_blood_burst','fx_axe_cleave']},
+ core(){return['rage','en_skeleton','en_ghoul','fx_axe_slash','fx_hit_sparks','fx_blood_burst','fx_axe_cleave'].concat(this.envGroups())},
+ // build14: env_v2 stage atlases (always needed while the stage is on)
+ envGroups(){return(window.ENV_CFG&&ENV_CFG.enabled&&this.man)?(window.ENV_GROUPS||[]).filter(g=>this.man.groups[g]):[]},
  boot(game){if(this.scene)return;const self=this;
   class SprLoad extends Phaser.Scene{constructor(){super({key:'SprLoad',active:false})}
-   preload(){this.load.json('spr_manifest',SPR_DIR+'sprites.json')}
-   create(){self.man=this.cache.json.get('spr_manifest');self.scene=this;window.SPR_STATS={loaded:[],errors:[],released:[],skippedPreload:[],peakMB:0,fallbacks:[]};
+   preload(){this.load.json('spr_manifest',SPR_DIR+'sprites.json');this.load.json('env_layout',SPR_DIR+'env_layout.json')}   // build14: env_v2 stage layout
+   create(){self.man=this.cache.json.get('spr_manifest');self.env=this.cache.json.get('env_layout')||null;self.scene=this;window.SPR_STATS={loaded:[],errors:[],released:[],skippedPreload:[],peakMB:0,fallbacks:[]};
     this.load.on('filecomplete',(key)=>{if(key.startsWith('spr_'))self.init(key.slice(4));else if(key.startsWith('ktx_')||key.startsWith('atl_'))self.upKTX(key.slice(4))});
     this.load.on('loaderror',f=>{const k=f.key||'';if(k.startsWith('ktx_')||k.startsWith('atl_')){self.fallback(k.slice(4),'load '+k.slice(0,3));return}SPR_STATS.errors.push(k);console.warn('sprite art missing:',k)});
     this.load.on('complete',()=>{const q=Object.keys(self.queued).filter(g=>!self.ready[g]&&!self.queued[g].added);if(q.length)self.request(q)});
@@ -137,7 +139,7 @@ window.SPR={man:null,ready:{},queued:{},cbs:[],scene:null,comp:{},pinned:new Set
   if(en.has('ember_imp'))out.add('imp_burst');        // imp death burst (small cut of fire_stomp art)
   if(en.has('demon_lord'))out.add('boss_ring');       // boss ring (small cut of inferno_roar art)
   return out},
- needGroups(s){const g=new Set(['rage']);for(const t of((s&&s.enemyNeed)||[]))g.add('en_'+t);for(const id of this.fxNeed(s))g.add('fx_'+id);return g},
+ needGroups(s){const g=new Set(['rage'].concat(this.envGroups()));for(const t of((s&&s.enemyNeed)||[]))g.add('en_'+t);for(const id of this.fxNeed(s))g.add('fx_'+id);return g},
  // bytes a group will take at its chosen tier (RGBA8 = w*h*4 of every page)
  groupBytes(g){const G=this.man&&this.man.groups[g];if(!G)return 0;const pg=G.pages[this.tier(g)]||[];let n=0;for(const[w,h]of pg)n+=w*h*4;return n},
  loadedBytes(){let n=0;for(const g of Object.keys(this.ready))n+=this.groupBytes(g);for(const g of Object.keys(this.queued))if(!this.ready[g])n+=this.groupBytes(g);return n},

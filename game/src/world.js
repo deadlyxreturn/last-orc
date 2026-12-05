@@ -98,7 +98,9 @@ class Game extends Phaser.Scene{constructor(){super('Game')}
   this.chunks=new Map();this.chunkPool=[];this.propPool=[];
   this.enemies=[];this.enemyPool=[];this.gems=[];this.gemPool=[];this.fxPool=[];this.numPool=[];
   // parallax foreground canopy (scrollFactor>1), recycled around the camera
-  this.canopy=[];for(let i=0;i<5;i++)this.canopy.push(this.add.image(0,0,'prop_canopy').setScrollFactor(1.25).setAlpha(.22).setDepth(9e5));
+  // build14: the env_v2 stage (env.js) replaces the placeholder chunk ground, props and the parallax canopy
+  this.env=(window.ENV_CFG&&ENV_CFG.enabled&&SPR.env)?new Env(this):null;
+  this.canopy=[];if(!this.env)for(let i=0;i<5;i++)this.canopy.push(this.add.image(0,0,'prop_canopy').setScrollFactor(1.25).setAlpha(.22).setDepth(9e5));
   this.keys=this.input.keyboard.addKeys('W,A,S,D,UP,DOWN,LEFT,RIGHT,SPACE,ESC,P');
   this.dashUntil=0;this.dashReady=0;this.face=new Phaser.Math.Vector2(1,0);this.atkCd=0;this.abCd={Q:ABILITIES.Q.cooldownMs*0.5};this.invuln=0;
   this.buildHUD();this.buildJoystick();this.buildMood();this.cfx=new CombatFX(this);this.elem=new Elements(this);this.bossN=0;this.rageSlowUntil=0;this.dying=0;this.lastAtkA=Math.PI/2;this.reqEnemyArt();
@@ -106,7 +108,7 @@ class Game extends Phaser.Scene{constructor(){super('Game')}
   this.scale.on('resize',this.onResize,this);this.events.once('shutdown',()=>this.scale.off('resize',this.onResize,this));
   this.events.on('resume',()=>{this.joyEnd()});
   this.fpsS=[];window.WSTATS=this.st;window.WORLD_SCENE=this;
-  this.updateChunks(true);this.st.queue=this.waveCount(1);this.st.waveLog.push({wave:1,count:this.st.queue,hpMul:1,speedMul:1})}
+  if(this.env)this.env.update(0);else this.updateChunks(true);this.st.queue=this.waveCount(1);this.st.waveLog.push({wave:1,count:this.st.queue,hpMul:1,speedMul:1})}
  onResize(){this.cameras.main.setFollowOffset(this.scale.gw/2,this.scale.gh/2);this.layoutHUD();if(this.lvUI)this.lvUI.layout()}
  openPause(){if(this.over||this.lvUI||this.scene.isPaused())return;this.joyEnd();this.scene.pause();this.scene.launch('Pause');AUDIO.blip()}
  waveCount(w){return WAVES.baseCount+WAVES.countPerWave*(w-1)}
@@ -313,8 +315,9 @@ class Game extends Phaser.Scene{constructor(){super('Game')}
   if(!v.lengthSq()&&this.joy.v.lengthSq())v.copy(this.joy.v);const mag=Math.min(1,v.length());if(mag)this.face=v.clone().normalize();
   if(Phaser.Input.Keyboard.JustDown(k.SPACE)&&st.elapsed>=this.dashReady){this.dashUntil=st.elapsed+RAGE.dashMs;this.dashReady=st.elapsed+RAGE.dashCooldownMs;this.events.emit('fx:shake',{preset:'dash'});AUDIO.blip()}
   const dashing=st.elapsed<this.dashUntil,sp=(dashing?RAGE.dashSpeed:RAGE.speed*this.mods.speed*mag*(st.elapsed<this.rageSlowUntil?.85:1))*DEBUG.timeScale,d=dashing?this.face:(mag?v.clone().normalize():v);
-  r.setVelocity(d.x*sp,d.y*sp).setDepth(r.y);this.rageV.setAlpha(dashing?.6:(this.invuln>0?.7:1));st.moving=mag>0||dashing;this.rageC.update(st.moving,d.x,d.y,Math.max(.6,sp/RAGE.speed));st.rageAnim=this.rageV.sprKey||'';st.rx=Math.round(r.x);st.ry=Math.round(r.y);
-  this.updateChunks();this.updateEmbers(dt);
+  if(this.env){r.setVelocity(0,0);const h=this.env.moveRage(r,d.x*sp*Math.min(50,dtRaw)/1000,d.y*sp*Math.min(50,dtRaw)/1000);st.envBlock=h?h.id:null;r.setDepth(r.y)}   // build14: Rage moves in sub-steps against stage footprints + water
+  else r.setVelocity(d.x*sp,d.y*sp).setDepth(r.y);this.rageV.setAlpha(dashing?.6:(this.invuln>0?.7:1));st.moving=mag>0||dashing;this.rageC.update(st.moving,d.x,d.y,Math.max(.6,sp/RAGE.speed));st.rageAnim=this.rageV.sprKey||'';st.rx=Math.round(r.x);st.ry=Math.round(r.y);
+  if(this.env)this.env.update(dt);else this.updateChunks();this.updateEmbers(dt);
   // waves
   st.waveT+=dt;if(st.waveT>=WAVES.durationS*1000){st.waveT=0;st.wave++;st.queue+=this.waveCount(st.wave);const m=this.mul(st.wave);st.waveLog.push({wave:st.wave,count:this.waveCount(st.wave),hpMul:+m.hp.toFixed(2),speedMul:+m.sp.toFixed(2),atS:Math.round(st.elapsed/1000)});this.reqEnemyArt();if(st.wave%BOSS.everyWaves===0){this.bossN++;this.spawn('demon_lord');st.bossSpawns=(st.bossSpawns||0)+1}}
   if(!DEBUG.noSpawn)st.spawnAcc+=dt*this.diff.spawn*this.waveCount(st.wave)/(WAVES.durationS*600);while(st.queue>0&&st.spawnAcc>=1){st.spawnAcc-=1/WAVES.burst;if(!this.spawn())break;st.queue--}

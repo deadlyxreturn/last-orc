@@ -1,0 +1,1 @@
+{"textures":[{"image":"env_tile_hd2.png","format":"RGBA8888","size":{"w":512,"h":512},"scale":1,"frames":[{"filename":"ground_base","frame":{"x":0,"y":0,"w":512,"h":512},"rotated":false,"trimmed":false,"spriteSourceSize":{"x":0,"y":0,"w":512,"h":512},"sourceSize":{"w":512,"h":512}}]}],"meta":{"app":"env_import.py (build14) from review/env_v2","ppu":2}}
