@@ -33,12 +33,22 @@ window.RAGE = { keys:{ idle:'rage_idle', walk:'rage_walk', attack:'rage_attack',
   files:{ idle:null, walk:null, attack:null, hit:null, death:null, portrait:null }, frameW:48, frameH:64, anchorY:0.9,
   hp:220, speed:190, dashSpeed:760, dashMs:160, dashCooldownMs:1200, invulnMs:450, pickupRadius:100, magnetSpeed:520, collectRadius:22 };
 window.WORLD = { chunk:512, tile:64, chunkPad:1, propsPerChunk:7, camLerp:0.12, spawnMargin:90, despawnDist:1600 };
-// Enemy placeholder types (size = placeholder texture w,h). unlockWave = first wave it can appear, weight = spawn odds.
+// Enemies (build10: painted sheets from review/enemies_v2 via sprites.js; size/color = fallback placeholder until a sheet is loaded).
+// unlockWave = first wave it can appear, weight = spawn odds. res = element multipliers (0 = immune): burn, freeze, chill, fire (damage), shock (Thermal Shock bonus).
+// big = elite-type (30% slow cap, freeze x0.5, Headtaker bonus). ranged/support/throw/ring/trail/burst/split = behaviours in world.js.
 window.ENEMIES = {
   skeleton:{ hp:20, speed:68, dmg:6,  xp:1, size:[26,40], color:0xd8d0b8, unlockWave:1, weight:5 },
   ghoul:   { hp:34, speed:54, dmg:9,  xp:2, size:[30,40], color:0x6f8f4a, unlockWave:2, weight:3 },
   wolf:    { hp:16, speed:120,dmg:5,  xp:1, size:[42,26], color:0x5c5c66, unlockWave:3, weight:3 },
-  demon:   { hp:120,speed:46, dmg:18, xp:6, size:[50,58], color:0x9a1e1e, unlockWave:5, weight:1 } };
+  ember_imp:{ hp:14, speed:104,dmg:5, xp:1, size:[24,30], color:0xd8602a, unlockWave:4, weight:3, res:{burn:0,freeze:1.5}, burst:{r:44,dmg:5} },
+  demon:   { hp:120,speed:46, dmg:18, xp:6, size:[50,58], color:0x9a1e1e, unlockWave:5, weight:1, big:true },
+  skeleton_archer:{ hp:22, speed:60, dmg:7, xp:2, size:[26,40], color:0xc8c0a8, unlockWave:5, weight:2, ranged:{keep:220,cdMs:2400,speed:300,range:420} },
+  frost_wraith:{ hp:30, speed:92, dmg:7, xp:2, size:[30,44], color:0x9fd8ff, unlockWave:6, weight:2, res:{freeze:0,chill:.5,fire:1.25}, touchChill:{slow:.15,ms:1500} },
+  bone_shaman:{ hp:40, speed:50, dmg:6, xp:3, size:[28,44], color:0xb8a888, unlockWave:7, weight:1, support:{keep:160,cdMs:5000,r:200,barrier:30,max:4,ms:8000} },
+  magma_brute:{ hp:170,speed:40, dmg:20, xp:7, size:[56,64], color:0x8a3010, unlockWave:8, weight:1, big:true, res:{burn:0,shock:1.5}, trail:{everyMs:900,r:22,ms:1600,dmg:4} },
+  frost_troll:{ hp:280,speed:36, dmg:24, xp:10,size:[60,70], color:0x7fa8c8, unlockWave:10,weight:.6, big:true, chillCap:.3, res:{freeze:0,fire:1.25}, throw:{cdMs:3600,min:120,max:320,speed:260,dmg:12}, split:{n:3,dmg:8} },
+  demon_lord:{ hp:2600,speed:42, dmg:30, xp:60,size:[96,140],color:0x6a0a0a, boss:true, unlockWave:999, weight:0, big:true, res:{burn:.5,freeze:.5}, ring:{cdMs:4500,r:150,dmg:26} } };
+window.BOSS = { everyWaves:10, hpMulPerBoss:1.6 };   // demon_lord spawns at the start of wave 10, 20, ...
 window.WAVES = { durationS:20, baseCount:8, countPerWave:5, burst:3, hpMulPerWave:0.15, speedMulPerWave:0.04, maxSpeedMul:1.8, maxAlive:240, contactCdMs:500 };
 window.ATTACK = { range:150, cooldownMs:420, damage:12, flashMs:70, knockback:70, slashMs:140 };
 // Abilities fire automatically on cooldown (Brotato-style); tap the slot on mobile / press key on desktop to fire early when ready.
@@ -47,7 +57,7 @@ window.CD_SWEEP = { frames:36, alpha:0.65, clockwise:true };
 window.ABILITIES = { Q:{ id:'cleave', icon:'icon_axe_cleave', auto:true, cooldownMs:5000, radius:130, damage:28 },
   W:{ id:'locked', icon:'icon_whirlwind' }, E:{ id:'locked', icon:'icon_war_stomp' }, R:{ id:'locked', icon:'icon_rage_roar' } };
 window.XP = { base:5, growth:1.35, gemValue:1 };
-window.DMG_NUM = { ms:600, rise:34, scale:2 };
+window.DMG_NUM = { ms:650, rise:26, scale:2, above:26, spreadX:10, spreadY:4, staggerMs:55, windowMs:450, pad:8, gap:4, margin:6, rows:6, retries:8 };   // build13: layout pass in Game.placeNum (no overlaps)
 // HUD layouts (game px). Portrait anchors are inside safe-area insets; abilities + pause sit in thumb reach.
 window.HUD = {
   landscape:{ portrait:{x:12,y:10}, hp:{x:84,y:14,w:220,h:20}, xp:{x:84,y:38,w:220,h:8}, wave:{right:150,y:12}, timer:{right:84,y:12}, pause:{right:10,y:8},
@@ -62,10 +72,10 @@ window.MOOD = { vignette:{ enabled:true, key:'fx_vignette', file:'../assets/ui/f
 window.DEBUG = { god:false, timeScale:1 };
 window.ASSETS = { ground:{ file:null, tile:64 } };
 // HD UI set (assets/ui/ui_hd.json + hud_portrait_rage): display size in layout px. Files: <name>_hd.png (4x) / <name>_hd2.png (2x pre-shrunk).
-window.UI_HD={"hud_frame":[83,71],"orc_on_rock_portrait":[540,448],"hp_bar_frame":[220,20],"hp_fill":[220,20],"xp_bar_frame":[220,8],"xp_fill":[220,8],"ability_slot":[72,72],"pause_button":[66,66],"panel_pause":[416,315],"button_home":[84,32],"button_home_hover":[84,32],"joy_base":[128,128],"joy_knob":[60,60],"icon_axe_cleave":[56,56],"icon_whirlwind":[56,56],"icon_war_stomp":[56,56],"icon_rage_roar":[56,56],"chip_wave":[120,28],"chip_timer":[62,28],"hud_portrait_rage":[50,52],"bracket_corner":[50,50.5],"bracket_side":[34,46.75],"bracket_bottom":[88,33.75],"label_music":[96,32],"label_sfx":[96,32],"label_back":[84,32],"label_back_hover":[84,32],"label_home":[84,32],"label_home_hover":[84,32]};
+window.UI_HD={"hud_frame":[83,71],"orc_on_rock_portrait":[540,448],"hp_bar_frame":[220,20],"hp_fill":[220,20],"xp_bar_frame":[220,8],"xp_fill":[220,8],"ability_slot":[72,72],"pause_button":[66,66],"panel_pause":[416,315],"button_home":[84,32],"button_home_hover":[84,32],"joy_base":[128,128],"joy_knob":[60,60],"icon_axe_cleave":[56,56],"icon_whirlwind":[56,56],"icon_war_stomp":[56,56],"icon_rage_roar":[56,56],"icon_frost_cleave":[56,56],"icon_flame_cleave":[56,56],"icon_frost_whirlwind":[56,56],"icon_fire_whirlwind":[56,56],"icon_frost_stomp":[56,56],"icon_fire_stomp":[56,56],"icon_frost_roar":[56,56],"icon_inferno_roar":[56,56],"icon_s_frost_axe":[30,30],"icon_s_flame_axe":[30,30],"icon_s_ice_shards":[30,30],"icon_s_ice_nova":[30,30],"icon_s_shatter":[30,30],"icon_s_wildfire":[30,30],"icon_s_scorched_earth":[30,30],"icon_s_blazing_heart":[30,30],"chip_wave":[120,28],"chip_timer":[62,28],"hud_portrait_rage":[50,52],"bracket_corner":[50,50.5],"bracket_side":[34,46.75],"bracket_bottom":[88,33.75],"label_music":[96,32],"label_sfx":[96,32],"label_back":[84,32],"label_back_hover":[84,32],"label_home":[84,32],"label_home_hover":[84,32]};
 // Painted HD iron brackets laid over the menu/options panels (centre x,y in panel px). Covers the old flat pixel plates.
 window.BRACKETS={panel:[["corner",25,49.5],["corner",256,49],["corner",25,296],["corner",256,295.5],["side",18.5,159],["side",264.5,155],["bottom",138,304.5]],
  panel_options:[["corner",26,56],["corner",389,56.5],["corner",26,280.5],["corner",388.5,282],["side",20,170.5],["side",396,170.5],["bottom",194,289.5]]};
 
 // bump when art in ../assets/ui changes so browsers/CDNs refetch (appended as ?v=)
-window.ASSET_V='20261027-build8';
+window.ASSET_V='20261205-build13';

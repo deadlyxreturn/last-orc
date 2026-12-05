@@ -3,11 +3,18 @@
 // layout px via scale.gw/gh, and pointer layout coords are p.x/RS (see PX/PY). World sprites stay pixelArt (NEAREST);
 // HD UI textures (assets/ui/*_hd*.png) get LINEAR and are drawn at their display size (UI_HD in config.js).
 // Mipmaps: Phaser 4.2.1 only builds mipmaps for power-of-two textures, so pre-shrunk 2x copies (*_hd2.png) are used at RS<=2.
+// Mobile/tablet always uses _hd2 (VRAM). Desktop keeps _hd at RS>=3. Detection is a mobile/iPad UA or (pointer:coarse).
+// A touch laptop is not forced to _hd2: it is typically pointer:fine (mouse/trackpad) with a desktop UA; maxTouchPoints alone is not used.
 (function(){const q=new URLSearchParams(location.search),dpr=window.devicePixelRatio||1;
  const port=(q.get('orient')||(innerHeight>innerWidth?'portrait':'landscape'))==='portrait',b=port?PORTRAIT.base:BASE;
  const eff=dpr*Math.min(innerWidth/b.w,innerHeight/b.h);
  window.RS=q.get('rs')?+q.get('rs'):Math.max(1,Math.min(3,Math.round(eff)));
- window.HD_TIER=RS>=3?'_hd':'_hd2';
+ const ua=navigator.userAgent||'';
+ const iPadOS=/iPad/.test(ua)||(navigator.platform==='MacIntel'&&(navigator.maxTouchPoints||0)>1);
+ const mobileUA=/Android|iPhone|iPod|webOS|BlackBerry|IEMobile|Opera Mini|Mobile|Silk/i.test(ua)||iPadOS;
+ const coarse=window.matchMedia&&matchMedia('(pointer: coarse)').matches;
+ window.IS_MOBILE=!!(mobileUA||coarse);
+ window.HD_TIER=(IS_MOBILE||RS<3)?'_hd2':'_hd';
  Object.defineProperty(Phaser.Scale.ScaleManager.prototype,'gw',{get(){return this.gameSize.width/RS}});
  Object.defineProperty(Phaser.Scale.ScaleManager.prototype,'gh',{get(){return this.gameSize.height/RS}});
  const add=Phaser.Cameras.Scene2D.CameraManager.prototype.add;

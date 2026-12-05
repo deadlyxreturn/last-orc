@@ -19,6 +19,31 @@ const UPG=[
  {id:'last_of_the_clan',name:'Last of the Clan',rarity:'e',max:1,desc:()=>'cheat death: 30% HP'},
  {id:'berserker_blood',name:'Berserker Blood',rarity:'e',max:1,desc:()=>'+40% dmg at low HP'},
 ];
+// build10: upgrades v2 (review/upgrades_v2/upgrade_plan.json, 22 new). req: [[id|ab:<slot>, minLevel]...]; ex: excluded infusion (one per ability);
+// inf: infusion slot (ice/fire version of that ability); el: element. Card text = lv[nextLevel-1]. Numbers live in ELEM (status.js).
+const UPG_V2=[{"id":"frost_axe","name":"Frost Axe","rarity":"r","max":5,"grp":"ice","el":"ice","lv":["hits chill, 8% slow","9% slow per stack","5 stacks freeze 1s","11% slow, freeze 1.2s","12% slow, freeze 1.4s"]},
+ {"id":"flame_axe","name":"Flame Axe","rarity":"r","max":5,"grp":"fire","el":"fire","lv":["hits burn: 2 dps/stack","2.5 dps/stack","3 dps, max 4 stacks","3.5 dps/stack","4 dps, max 5 stacks"]},
+ {"id":"ice_shards","name":"Ice Shards","rarity":"r","max":5,"grp":"ice","el":"ice","req":[["frost_axe",1]],"lv":["2 shards every 2.4s","+dmg, every 2.2s","3 shards, pierce 2","+dmg, every 1.8s","4 shards, pierce 3"]},
+ {"id":"ice_nova","name":"Ice Nova","rarity":"e","max":5,"grp":"ice","el":"ice","req":[["frost_axe",1]],"lv":["nova when swarmed / hit","+dmg, cd 8.25s","+radius, cd 7.5s","+dmg, cd 6.75s","34 dmg, cd 6s"]},
+ {"id":"shatter","name":"Shatter","rarity":"r","max":3,"grp":"ice","el":"ice","req":[["frost_axe",3]],"lv":["frozen kills explode","+dmg, wider blast","80% HP blast"]},
+ {"id":"wildfire","name":"Wildfire","rarity":"r","max":3,"grp":"fire","el":"fire","req":[["flame_axe",1]],"lv":["burn spreads to 2","spreads to 3","spreads to 4"]},
+ {"id":"scorched_earth","name":"Scorched Earth","rarity":"r","max":5,"grp":"fire","el":"fire","req":[["flame_axe",1]],"lv":["20% burning ground","25% chance","30%, bigger patch","35% chance","40%, radius 70"]},
+ {"id":"blazing_heart","name":"Blazing Heart","rarity":"e","max":3,"grp":"fire","el":"fire","req":[["flame_axe",3]],"lv":["+1 burn stack, +20%","burn can crit","+3 stacks, +60%"]},
+ {"id":"frost_cleave","name":"Frost Cleave","rarity":"r","max":3,"grp":"infusion","el":"ice","inf":"Q","req":[["ab:Q",3],["frost_axe",1]],"ex":"flame_cleave","lv":["cleave chills 2","chills 3, +20% dmg","chills 4, +30% dmg"]},
+ {"id":"flame_cleave","name":"Flame Cleave","rarity":"r","max":3,"grp":"infusion","el":"fire","inf":"Q","req":[["ab:Q",3],["flame_axe",1]],"ex":"frost_cleave","lv":["cleave burns 2","+20% dmg","burns 3, +30% dmg"]},
+ {"id":"frost_whirlwind","name":"Frost Whirlwind","rarity":"r","max":3,"grp":"infusion","el":"ice","inf":"W","req":[["ab:W",3],["frost_axe",1]],"ex":"fire_whirlwind","lv":["spin chills","+20% radius","+0.5s spin"]},
+ {"id":"fire_whirlwind","name":"Fire Whirlwind","rarity":"r","max":3,"grp":"infusion","el":"fire","inf":"W","req":[["ab:W",3],["flame_axe",1]],"ex":"frost_whirlwind","lv":["spin burns","+30% tick dmg","every tick burns"]},
+ {"id":"frost_stomp","name":"Frost Stomp","rarity":"r","max":3,"grp":"infusion","el":"ice","inf":"E","req":[["ab:E",3],["frost_axe",1]],"ex":"fire_stomp","lv":["stomp freezes","+0.2s freeze","+0.4s freeze"]},
+ {"id":"fire_stomp","name":"Magma Stomp","rarity":"r","max":3,"grp":"infusion","el":"fire","inf":"E","req":[["ab:E",3],["flame_axe",1]],"ex":"frost_stomp","lv":["stomp burns 2","burns 3, +35% dmg","burns 4, +50% dmg"]},
+ {"id":"frost_roar","name":"Howl of Winter","rarity":"e","max":3,"grp":"infusion","el":"ice","inf":"R","req":[["ab:R",3],["frost_axe",1]],"ex":"inferno_roar","lv":["roar chills 3","chills 4","chills 5"]},
+ {"id":"inferno_roar","name":"Inferno Roar","rarity":"e","max":3,"grp":"infusion","el":"fire","inf":"R","req":[["ab:R",3],["flame_axe",1]],"ex":"frost_roar","lv":["roar ignites 2","ignites 3, +40% burn","ignites 4, +60% burn"]},
+ {"id":"frenzy","name":"Frenzy","rarity":"c","max":5,"grp":"pressure","lv":["+7% attack speed","+7% attack speed","+7% attack speed","+7% attack speed","+7% attack speed"]},
+ {"id":"long_haft","name":"Long Haft","rarity":"c","max":4,"grp":"pressure","lv":["+8% reach and area","+8% reach and area","+8% reach and area","+8% reach and area"]},
+ {"id":"outnumbered","name":"Outnumbered","rarity":"r","max":3,"grp":"pressure","lv":["+2% dmg per nearby foe","+3% per foe, cap 40%","+4% per foe, cap 50%"]},
+ {"id":"scarred_hide","name":"Scarred Hide","rarity":"r","max":3,"grp":"pressure","lv":["-1.5% dmg taken per foe","-2% per foe, cap 20%","-2.5% per foe, cap 25%"]},
+ {"id":"blood_siphon","name":"Blood Siphon","rarity":"r","max":4,"grp":"pressure","lv":["lifesteal 1%","lifesteal 1.5%","lifesteal 2%","lifesteal 2.5%"]},
+ {"id":"headtaker","name":"Headtaker","rarity":"r","max":3,"grp":"pressure","lv":["+20% vs big foes","+35%, execute 8%","+50%, execute 10%"]}];
+for(const u of UPG_V2){const L=u.lv;u.desc=n=>L[Math.max(0,Math.min(L.length,n)-1)];UPG.push(u)}
 // stronger versions: replace a maxed common/rare stack. Double effect, one tier rarer, max 3.
 const PLUS_DESC={blood_fury:'+24% damage',stone_hide:'+20% max HP, heal 40%',iron_skin:'take 12% less damage',swift_hooves:'+16% move speed',bone_magnet:'+60% pickup range',
  thick_blood:'regen 1 HP per sec',war_drums:'16% shorter cooldowns',bloodthirst:'heal 2 HP per 8 kills',savage_strikes:'crit +10% / dmg +50%',trophy_hunter:'+20% XP'};
@@ -27,7 +52,7 @@ for(const u of UPG.slice()){if(!PLUS_DESC[u.id])continue;const p={id:u.id+'_plus
 UPG.push({id:'second_wind',name:'Second Wind',rarity:'c',max:Infinity,filler:true,icon:'stone_hide',desc:()=>'heal 30% HP'},
  {id:'brute_force',name:'Brute Force',rarity:'c',max:Infinity,filler:true,icon:'blood_fury',desc:()=>'+3% damage'},
  {id:'thick_skull',name:'Thick Skull',rarity:'c',max:Infinity,filler:true,icon:'iron_skin',desc:()=>'+10 max HP'});
-const UPG_BY=Object.fromEntries(UPG.map(u=>[u.id,u]));
+const UPG_BY=Object.fromEntries(UPG.map(u=>[u.id,u]));window.UPG=UPG;window.UPG_BY=UPG_BY;
 // ability tuning per level (lv 1..5). Q keeps ABILITIES.Q at lv1 so desktop play is unchanged until it is upgraded.
 const AB_DEF={
  Q:lv=>({cd:ABILITIES.Q.cooldownMs,r:ABILITIES.Q.radius+12*(lv-1),dmg:ABILITIES.Q.damage*(1+.2*(lv-1))}),
@@ -38,19 +63,27 @@ const AB_DEF={
 const AB_ICON={Q:'icon_axe_cleave',W:'icon_whirlwind',E:'icon_war_stomp',R:'icon_rage_roar'};
 // current level of an upgrade in a state {ups:{id:n}, ab:{Q:lv..}}
 const upLevel=(st,u)=>u.ab?st.ab[u.ab]:(st.ups[u.id]||0);
-function eligible(st,u){if(u.filler)return false;const n=upLevel(st,u);if(n>=u.max)return false;if(u.plusOf&&upLevel(st,UPG_BY[u.plusOf])<UPG_BY[u.plusOf].max)return false;return true}
+const reqLevel=(st,id)=>id.startsWith('ab:')?(st.ab[id.slice(3)]||0):(st.ups[id]||0);
+function eligible(st,u){if(u.filler)return false;const n=upLevel(st,u);if(n>=u.max)return false;if(u.plusOf&&upLevel(st,UPG_BY[u.plusOf])<UPG_BY[u.plusOf].max)return false;
+ if(u.req&&!u.req.every(([id,lv])=>reqLevel(st,id)>=lv))return false;if(u.ex&&(st.ups[u.ex]||0)>0)return false;return true}
 // roll `count` different eligible cards weighted by rarity. Level >=5 tilts toward rare; level >=10 guarantees >=1 rare-or-better.
 function rollOffer(st,level,rnd=Math.random,count=3){const tier=level>=10?2:level>=5?1:0;let pool=UPG.filter(u=>eligible(st,u));const out=[];
  const pick=list=>{const tot=list.reduce((a,u)=>a+RARITY[u.rarity].w[tier],0);let r=rnd()*tot;for(const u of list){r-=RARITY[u.rarity].w[tier];if(r<0)return u}return list[list.length-1]};
  if(tier===2){const hi=pool.filter(u=>u.rarity!=='c');if(hi.length){const u=pick(hi);out.push(u);pool=pool.filter(x=>x!==u)}}
  while(out.length<count&&pool.length){const u=pick(pool);out.push(u);pool=pool.filter(x=>x!==u)}
+ // build10: at level 4, if no element axe is owned, one of Frost Axe / Flame Axe is guaranteed in the offer
+ if(level===4&&!(st.ups.frost_axe||st.ups.flame_axe)&&!out.some(u=>u.id==='frost_axe'||u.id==='flame_axe')){const ax=['frost_axe','flame_axe'].map(i=>UPG_BY[i]).filter(u=>eligible(st,u));
+  if(ax.length){const u=ax[Math.floor(rnd()*ax.length)];if(out.length<count)out.push(u);else out[out.length-1]=u}}
  for(const f of UPG.filter(u=>u.filler))if(out.length<count)out.push(f);
  for(let i=out.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[out[i],out[j]]=[out[j],out[i]]}return out}
 // derived stats from stacks (unit-tested)
 function computeMods(ups){const n=id=>ups[id]||0,p=id=>ups[id+'_plus']||0,st=id=>n(id)+2*p(id);
  return{dmg:1+.12*st('blood_fury')+.03*n('brute_force'),maxHp:1+.10*st('stone_hide')+10*n('thick_skull')/RAGE.hp,taken:Math.max(.4,1-.06*st('iron_skin')),speed:1+.08*st('swift_hooves'),pickup:1+.30*st('bone_magnet'),
   regen:.5*st('thick_blood'),cd:Math.max(.4,1-.08*st('war_drums')),killHeal:st('bloodthirst'),crit:.05*st('savage_strikes'),critDmg:1.5+.25*st('savage_strikes'),
-  xp:1+.10*st('trophy_hunter'),lastStand:n('last_of_the_clan')>0,berserk:n('berserker_blood')>0}}
+  xp:1+.10*st('trophy_hunter'),lastStand:n('last_of_the_clan')>0,berserk:n('berserker_blood')>0,
+  // build10 pressure upgrades (elemental numbers: ELEM in status.js)
+  atkCd:[1,.93,.86,.79,.72,.65][Math.min(5,n('frenzy'))],area:1+.08*Math.min(4,n('long_haft')),
+  outn:n('outnumbered'),scar:n('scarred_hide'),siphon:n('blood_siphon'),head:n('headtaker')}}
 // level-up art (assets/ui/levelup, _hd 4x / _hd2 2x, drawn at display size, LINEAR)
 const LU_DIR='../assets/ui/levelup/',LU_DISP={plate_c:[214,90],plate_r:[214,90],plate_e:[214,90],plate_focus:[214,90],card_c:[180,260],card_r:[180,260],card_e:[180,260],card_focus:[180,260],panel_levelup:[620,330],panel_levelup_portrait:[240,560],header_levelup:[300,86],pip_empty:[12,12],pip_full:[12,12]};
 function loadLevelUpAssets(s){s.load.json('lu_json',LU_DIR+'levelup.json');for(const[k,d]of Object.entries(LU_DISP)){s.load.image('lu_'+k,LU_DIR+k+HD_TIER+'.png');UI_DISP['lu_'+k]=d}
@@ -69,36 +102,37 @@ class LevelUpOverlay{
   for(const p of[this.panel,this.panelP])if(p)c.add(p);
   this.cards=[];this.mode=null;
   this.header=s.textures.exists('lu_header_levelup')?uiFit(s.add.image(0,0,'lu_header_levelup').setOrigin(.5)):spriteText(s,0,0,'LEVEL UP!',2.4,0xffd27a);c.add(this.header);
-  const sf=o=>{o.setScrollFactor(0);if(o.list)o.list.forEach(sf)};sf(c);this.key=ev=>this.onKey(ev);s.input.keyboard.on('keydown',this.key);this.layout();this.setFocus(this.focus);window.LVLUP={open:true,offer:offer.map(u=>u.id),cards:this.cards.map(k=>k.info),mode:this.mode}}
- makeCard(u,i){const s=this.s,g=s.add.container(0,0),fk=s.textures.exists(RARITY[u.rarity].frame)?RARITY[u.rarity].frame:null;
-  const bg=fk?uiFit(s.add.image(0,0,fk).setOrigin(0)):s.add.rectangle(0,0,180,260,0x1a1410).setOrigin(0).setStrokeStyle(3,0x6b5a40);g.add(bg);
+  const sf=o=>{o.setScrollFactor(0);if(o.list)o.list.forEach(sf)};sf(c);this.key=ev=>this.onKey(ev);s.input.keyboard.on('keydown',this.key);this.layout();this.setFocus(this.focus);window.LVLUP={open:true,offer:offer.map(u=>u.id),cards:this.cards.map(k=>k.info),mode:this.mode};if(window.SPR)SPR.preloadOffer(offer)}
+ makeCard(u,i,T,E=0){const s=this.s,g=s.add.container(0,0),fk=s.textures.exists(RARITY[u.rarity].frame)?RARITY[u.rarity].frame:null;
+  // build10: text never shrinks below 12px titles / 10px descriptions and is never truncated; when a card needs more room
+  // all three cards grow taller (middle band of the frame stretched, as in portrait) instead.
+  const bg=E>0?tallFrame(s,g,fk,E,0x1a1410):(fk?uiFit(s.add.image(0,0,fk).setOrigin(0)):s.add.rectangle(0,0,180,260,0x1a1410).setOrigin(0).setStrokeStyle(3,0x6b5a40));if(!(E>0))g.add(bg);
   const st=s.lvState(),cur=upLevel(st,u),nxt=cur+1;
   // icon: level-up art > HUD ability icon > stand-in
   let ik='lu_icon_'+(u.icon||u.id),fb=false;if(!s.textures.exists(ik)){ik=u.ab?AB_ICON[u.ab]:AB_ICON.Q;if(!s.textures.exists(ik))ik='font';fb=true}
   const icy=LU_CARD.icon_cy[u.rarity],ic=s.add.image(90,icy,ik).setOrigin(.5);if(UI_DISP[ik])uiFit(ic);ic.setDisplaySize(64,64);g.add(ic);
-  // text (HD font), fitted to the text panel
-  const T=LU_CARD.text,tw=T[2];let ts=LU_CARD.title_sc,lines=[u.name.toUpperCase()];const W_=(str,sc)=>textW(str)*sc;
-  if(W_(lines[0],ts)>tw){lines=wrap2(lines[0],w=>W_(w,ts)<=tw);while(lines.some(l=>W_(l,ts)>tw)&&ts>LU_CARD.title_min)ts-=.02}
-  const tl=lines.map((l,j)=>{const t=spriteText(s,0,0,l,ts,0xecdec4);t.x=90-t.tw/2;t.y=LU_CARD.title_y+j*LU_CARD.line*ts/LU_CARD.title_sc;g.add(t);return t});
-  const dy=LU_CARD.title_y+lines.length*LU_CARD.line*ts/LU_CARD.title_sc+8;let ds=LU_CARD.desc_sc,d=u.desc(nxt),dl;
-  if(lines.length>1){while(W_(d,ds)>tw&&ds>LU_CARD.desc_min)ds-=.02;while(W_(d,ds)>tw&&d.length>3)d=d.slice(0,-3).trimEnd()+'..';dl=[d]}
-  else{dl=W_(d,ds)<=tw?[d]:wrap2(d,w=>W_(w,ds)<=tw);while(dl.some(l=>W_(l,ds)>tw)&&ds>LU_CARD.desc_min)ds-=.02;dl=dl.map(l=>{while(W_(l,ds)>tw&&l.length>3)l=l.slice(0,-3).trimEnd()+'..';return l})}
-  const dt=dl.map((l,j)=>{const t=spriteText(s,0,0,l,ds,0xc8baa0,{raw:true});t.x=90-t.tw/2;t.y=dy+j*15*ds/LU_CARD.desc_sc;g.add(t);return t});
+  const lines=T.title,ts=T.ts,ds=T.ds,dl=T.desc;
+  const tl=lines.map((l,j)=>{const t=spriteText(s,0,0,l,ts,0xecdec4);t.x=90-t.tw/2;t.y=LU_CARD.title_y+j*T.tLine;g.add(t);return t});
+  const dy=LU_CARD.title_y+lines.length*T.tLine+T.gap;
+  const dt=dl.map((l,j)=>{const t=spriteText(s,0,0,l,ds,0xc8baa0,{raw:true});t.x=90-t.tw/2;t.y=dy+j*T.dLine;g.add(t);return t});
   // pips = levels owned / max (none for the endless filler)
-  const pips=[];if(isFinite(u.max)){const py=LU_CARD.pip_y+(u.rarity==='e'?LU_CARD.pip_dy_e:0),tot=u.max*LU_CARD.pip_step-4,sx=90-tot/2;
-   for(let k=0;k<u.max;k++){const key=k<cur?'lu_pip_full':'lu_pip_empty',p=s.textures.exists(key)?uiFit(s.add.image(sx+k*LU_CARD.pip_step,py,key).setOrigin(0)):s.add.circle(sx+k*16+6,py+6,5,k<cur?0xc0392b:0x222222).setOrigin(.5);g.add(p);pips.push(p)}}
-  const foc=s.textures.exists('lu_card_focus')?uiFit(s.add.image(0,0,'lu_card_focus').setOrigin(0)).setVisible(false):s.add.rectangle(0,0,180,260).setOrigin(0).setStrokeStyle(4,0xffc030).setVisible(false);g.add(foc);
+  const pipTop=LU_CARD.pip_y+E+(u.rarity==='e'?LU_CARD.pip_dy_e:0);
+  const pips=[];if(isFinite(u.max)){const py=pipTop,step=Math.min(LU_CARD.pip_step,140/u.max),tot=u.max*step-4,sx=90-tot/2;
+   for(let k=0;k<u.max;k++){const key=k<cur?'lu_pip_full':'lu_pip_empty',p=s.textures.exists(key)?uiFit(s.add.image(sx+k*step,py,key).setOrigin(0)):s.add.circle(sx+k*16+6,py+6,5,k<cur?0xc0392b:0x222222).setOrigin(.5);g.add(p);pips.push(p)}}
+  let foc;if(E>0){foc=s.add.container(0,0).setVisible(false);tallFrame(s,foc,s.textures.exists('lu_card_focus')?'lu_card_focus':null,E,null)}else foc=s.textures.exists('lu_card_focus')?uiFit(s.add.image(0,0,'lu_card_focus').setOrigin(0)).setVisible(false):s.add.rectangle(0,0,180,260).setOrigin(0).setStrokeStyle(4,0xffc030).setVisible(false);g.add(foc);
   bg.setInteractive({useHandCursor:true}).on('pointerover',()=>this.setFocus(i)).on('pointerdown',()=>{this.setFocus(i);this.pick(i)});
-  this.c.addAt(g,this.c.getIndex(this.header)>=0?this.c.getIndex(this.header):this.c.list.length);return{g,bg,foc,u,tl,dt,info:{id:u.id,rarity:u.rarity,title:lines,desc:dl,titleSc:ts,descSc:ds,cur,iconKey:ik,iconFallback:fb,pips:pips.length}}}
+  this.c.addAt(g,this.c.getIndex(this.header)>=0?this.c.getIndex(this.header):this.c.list.length);return{g,bg,foc,u,tl,dt,cardP:{w:180,h:260+E,tx0:90-LU_CARD.text[2]/2,tw:LU_CARD.text[2],textBot:dy+dl.length*T.dLine,pipTop},info:{id:u.id,rarity:u.rarity,title:lines,desc:dl,titleSc:ts,descSc:ds,cur,iconKey:ik,iconFallback:fb,pips:pips.length,extraH:E}}}
  layout(){const s=this.s,gw=s.scale.gw,gh=s.scale.gh;this.scrim.setSize(gw,gh);if(this.scrim.input)this.scrim.input.hitArea.setTo(0,0,gw,gh);
   const P=isPortrait(s),LJl=(window.LJ_L&&LJ_L.levelup)||LU_LAND,LJp=Object.assign({},LU_PORT,(window.LJ_P&&LJ_P.levelup)||{});
   const css=GAME.canvas.getBoundingClientRect().width/gw||1,mode=P?'p'+gw+'x'+gh+'@'+css.toFixed(3):'l';
   if(mode!==this.mode){this.cards.forEach(k=>k.g.destroy());this.mode=mode;
-   if(!P)this.cards=this.offer.map((u,i)=>this.makeCard(u,i));else this.buildCardsP(LJp,css);
+   if(!P){const T=this.offer.map(u=>cardTextD(s.lvState(),u)),room=LU_CARD.pip_y-2-LU_CARD.title_y;
+    this.deskE=Math.max(0,...T.map(t=>Math.ceil(t.h-(room+(this.offer[T.indexOf(t)].rarity==='e'?LU_CARD.pip_dy_e:0)))));
+    this.cards=this.offer.map((u,i)=>this.makeCard(u,i,T[i],this.deskE))}else this.buildCardsP(LJp,css);
    const sf=o=>{o.setScrollFactor(0);if(o.list)o.list.forEach(sf)};this.cards.forEach(k=>sf(k.g));if(this.focus!=null)this.setFocus(this.focus);
    if(window.LVLUP&&LVLUP.open){LVLUP.cards=this.cards.map(k=>k.info);LVLUP.mode=mode}}
-  if(!P){const L=LJl;if(this.panel)this.panel.setVisible(true).setPosition(L.panel.x,L.panel.y);if(this.panelP)this.panelP.setVisible(false);
-   this.header.setPosition(L.header.cx,L.header.cy);this.cards.forEach((k,i)=>k.g.setPosition(L.cards.x+i*(180+L.cards.gap),L.cards.y).setScale(1));this.rects();return}
+  if(!P){const L=LJl,E=this.deskE||0,up=Math.round(E/2);if(this.panel){this.panel.setVisible(true).setPosition(L.panel.x,L.panel.y-up);uiFit(this.panel);if(E)this.panel.setDisplaySize(this.panel.displayWidth,this.panel.displayHeight+E)}if(this.panelP)this.panelP.setVisible(false);
+   this.header.setPosition(L.header.cx,L.header.cy-up);this.cards.forEach((k,i)=>k.g.setPosition(L.cards.x+i*(180+L.cards.gap),L.cards.y-up).setScale(1));this.rects();return}
   const R=this.rowGeo;if(this.panelP){this.panelP.setVisible(true).setPosition(R.px,R.top).setDisplaySize(R.pw,R.ph)}if(this.panel)this.panel.setVisible(!this.panelP).setPosition(R.px,R.top).setDisplaySize(R.pw,R.ph);
   this.header.setPosition(R.cx,R.top).setScale(this.header.texture?uiS(this.header)*Math.min(1,(gw-2*LJp.margin)/300):this.header.scale);
   this.cards.forEach((k,i)=>k.g.setScale(R.k).setPosition(Math.round(R.rx+i*(R.cw+R.gap)),R.cy));this.rects()}
@@ -204,3 +238,13 @@ function cardTextP(st,u,tw,ts,ds){const W_=(str,sc)=>textW(str)*sc,name=u.name.t
  const title=wrapN(name,w=>W_(w,ts)<=tw),desc=wrapN(d,w=>W_(w,ds)<=tw),tLine=Math.round(18*ts/LU_CARD.title_sc),dLine=Math.round(15*ds/LU_CARD.desc_sc),gap=8;
  const ok=[...title.map(l=>W_(l,ts)),...desc.map(l=>W_(l,ds))].every(w=>w<=tw+.01);
  return{title,desc,ts,ds,tLine,dLine,gap,ok,h:title.length*tLine+gap+desc.length*dLine}}
+
+// build10 desktop card text: build9 sizing (title 15/13 -> may shrink to 12/13, 2 balanced lines), descriptions 11/13 that may shrink
+// only to 10/13 and otherwise wrap onto more lines. Never truncated; h = text block height from title_y.
+function cardTextD(st,u){const W_=(str,sc)=>textW(str)*sc,tw=LU_CARD.text[2],name=u.name.toUpperCase(),d=u.desc(upLevel(st,u)+1),DMIN=10/13;
+ let ts=LU_CARD.title_sc,title=[name];if(W_(name,ts)>tw){title=wrap2(name,w=>W_(w,ts)<=tw);while(title.some(l=>W_(l,ts)>tw)&&ts>LU_CARD.title_min)ts=Math.max(LU_CARD.title_min,ts-.02)}
+ if(title.some(l=>W_(l,ts)>tw))title=wrapN(name,w=>W_(w,ts)<=tw);
+ let ds=LU_CARD.desc_sc,desc=W_(d,ds)<=tw?[d]:wrap2(d,w=>W_(w,ds)<=tw);while(desc.some(l=>W_(l,ds)>tw)&&ds>DMIN)ds=Math.max(DMIN,ds-.02);
+ if(desc.some(l=>W_(l,ds)>tw))desc=wrapN(d,w=>W_(w,ds)<=tw);
+ const tLine=LU_CARD.line*ts/LU_CARD.title_sc,dLine=15*ds/LU_CARD.desc_sc,gap=8;
+ return{title,desc,ts,ds,tLine,dLine,gap,h:title.length*tLine+gap+desc.length*dLine}}
